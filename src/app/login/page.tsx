@@ -1,12 +1,29 @@
+"use client";
+
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Link from "next/link";
-
-export const metadata = {
-  title: "ورود / ثبت‌نام | ICZ Elect",
-};
+import { useState } from "react";
+import { loginAction } from "@/app/actions/auth";
 
 export default function LoginPage() {
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+    const result = await loginAction(formData);
+
+    if (result?.error) {
+      setError(result.error);
+      setLoading(false);
+    }
+  }
+
   return (
     <>
       <Header />
@@ -23,14 +40,22 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <form className="space-y-5">
+            {error && (
+              <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-600 text-sm text-center">
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">
                   شماره موبایل
                 </label>
                 <input
                   type="tel"
-                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                  name="mobile"
+                  required
+                  placeholder="09123456789"
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
                   dir="ltr"
                 />
@@ -42,26 +67,19 @@ export default function LoginPage() {
                 </label>
                 <input
                   type="password"
+                  name="password"
+                  required
                   placeholder="رمز عبور خود را وارد کنید"
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
                 />
               </div>
 
-              <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" className="rounded border-slate-300 text-sky-500 focus:ring-sky-500" />
-                  <span className="text-slate-600">مرا به خاطر بسپار</span>
-                </label>
-                <Link href="/forgot-password" className="text-sky-600 hover:underline">
-                  فراموشی رمز؟
-                </Link>
-              </div>
-
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-600 transition"
+                disabled={loading}
+                className="w-full py-3.5 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-600 transition disabled:opacity-60"
               >
-                ورود
+                {loading ? "در حال ورود..." : "ورود"}
               </button>
             </form>
 
